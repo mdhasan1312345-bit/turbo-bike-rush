@@ -79,9 +79,7 @@
   }
 
   .pill {
-    background: var(--panel);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(15, 23, 42, 0.82);
     border: 1px solid var(--border);
     border-radius: 11px;
     padding: 4px 9px;
@@ -120,9 +118,7 @@
     width: 42px;
     height: 42px;
     border-radius: 12px;
-    background: var(--panel);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(15, 23, 42, 0.82);
     border: 1px solid var(--border);
     color: var(--text);
     font-size: 18px;
@@ -406,9 +402,7 @@
     height: 50px;
     border-radius: 16px;
     border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(15, 23, 42, 0.56);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(15, 23, 42, 0.72);
     color: #fff;
     font-size: 20px;
     font-weight: 800;
@@ -1876,7 +1870,7 @@
     for (let z = 6; z < Z_MAX; z += 9) {
       spawnSceneryPair(z);
     }
-    updateHUD();
+    updateHUD(true);
   }
 
   function spawnSceneryPair(z) {
@@ -2647,24 +2641,44 @@
     updateHUD();
   }
 
-  function updateHUD() {
-    scoreVal.textContent = Math.floor(state.score).toLocaleString();
-    distVal.textContent = `${Math.floor(state.distance)} m`;
-    coinVal.textContent = state.coins.toLocaleString();
-    const kmh = Math.round(state.speed * 2.55);
-    speedVal.textContent = `${kmh} km/h`;
+  let lastHudUpdate = 0;
+  let lastScoreTxt = '', lastDistTxt = '', lastCoinTxt = '', lastSpeedTxt = '', lastNitroTxt = '', lastPuHtml = '';
+  let lastNitroPct = -1;
+  function updateHUD(force = false) {
+    const now = performance.now();
+    if (!force && now - lastHudUpdate < 80) return; // Smooth ~12Hz HUD updates without frame drops
+    lastHudUpdate = now;
 
-    const pct = state.nitroTimer > 0 ? (state.nitroTimer / 4.6) * 100 : state.nitro;
-    nitroFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
-    nitroBtn.classList.toggle('ready', state.nitro >= 100 && state.nitroTimer <= 0);
-    nitroBtn.textContent = state.nitroTimer > 0 ? 'BOOSTING' : state.nitro >= 100 ? 'FIRE!' : 'NITRO';
+    const scTxt = Math.floor(state.score).toLocaleString();
+    if (scTxt !== lastScoreTxt) { scoreVal.textContent = scTxt; lastScoreTxt = scTxt; }
 
-    // Active power-ups
+    const dsTxt = `${Math.floor(state.distance)} m`;
+    if (dsTxt !== lastDistTxt) { distVal.textContent = dsTxt; lastDistTxt = dsTxt; }
+
+    const cnTxt = state.coins.toLocaleString();
+    if (cnTxt !== lastCoinTxt) { coinVal.textContent = cnTxt; lastCoinTxt = cnTxt; }
+
+    const spTxt = `${Math.round(state.speed * 2.55)} km/h`;
+    if (spTxt !== lastSpeedTxt) { speedVal.textContent = spTxt; lastSpeedTxt = spTxt; }
+
+    const pct = Math.round(Math.max(0, Math.min(100, state.nitroTimer > 0 ? (state.nitroTimer / 4.6) * 100 : state.nitro)));
+    if (pct !== lastNitroPct) { nitroFill.style.width = `${pct}%`; lastNitroPct = pct; }
+
+    const isReady = state.nitro >= 100 && state.nitroTimer <= 0;
+    const ntTxt = state.nitroTimer > 0 ? 'BOOSTING' : isReady ? 'FIRE!' : 'NITRO';
+    if (ntTxt !== lastNitroTxt) {
+      nitroBtn.textContent = ntTxt;
+      nitroBtn.classList.toggle('ready', isReady);
+      lastNitroTxt = ntTxt;
+    }
+
+    // Active power-ups: only touch DOM when contents actually change
     const chips = [];
     if (state.shield) chips.push(`<div class="pu-chip" style="border-color:#38bdf8;color:#7dd3fc;">🛡 Shield</div>`);
-    if (state.magnetTimer > 0) chips.push(`<div class="pu-chip" style="border-color:#ec4899;"><span>🧲</span><div class="pu-meter"><div class="pu-fill" style="width:${(state.magnetTimer/8)*100}%;background:#ec4899;"></div></div></div>`);
-    if (state.doubleTimer > 0) chips.push(`<div class="pu-chip" style="border-color:#a855f7;"><span>2x</span><div class="pu-meter"><div class="pu-fill" style="width:${(state.doubleTimer/8)*100}%;background:#a855f7;"></div></div></div>`);
-    powerupsBar.innerHTML = chips.join('');
+    if (state.magnetTimer > 0) chips.push(`<div class="pu-chip" style="border-color:#ec4899;"><span>🧲</span><div class="pu-meter"><div class="pu-fill" style="width:${Math.round((state.magnetTimer/8)*100)}%;background:#ec4899;"></div></div></div>`);
+    if (state.doubleTimer > 0) chips.push(`<div class="pu-chip" style="border-color:#a855f7;"><span>2x</span><div class="pu-meter"><div class="pu-fill" style="width:${Math.round((state.doubleTimer/8)*100)}%;background:#a855f7;"></div></div></div>`);
+    const puHtml = chips.join('');
+    if (puHtml !== lastPuHtml) { powerupsBar.innerHTML = puHtml; lastPuHtml = puHtml; }
   }
 
   // Color blending for Day -> Sunset -> Night cycle
@@ -2993,12 +3007,9 @@
       ctx.arc(lx, ly, 6 * sc, 0, Math.PI * 2);
       ctx.fill();
       if (nightAmt > 0.35) {
-        const glow = ctx.createRadialGradient(lx, ly, 2, lx, ly, 45 * sc);
-        glow.addColorStop(0, `rgba(254,240,138,${0.45 * nightAmt})`);
-        glow.addColorStop(1, 'rgba(254,240,138,0)');
-        ctx.fillStyle = glow;
+        ctx.fillStyle = `rgba(254,240,138,${0.22 * nightAmt})`;
         ctx.beginPath();
-        ctx.arc(lx, ly, 45 * sc, 0, Math.PI * 2);
+        ctx.arc(lx, ly, 28 * sc, 0, Math.PI * 2);
         ctx.fill();
       }
     } else {
