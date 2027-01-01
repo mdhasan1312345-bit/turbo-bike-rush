@@ -1,18 +1,31 @@
 {
+  "id": "/turbo-bike-rush/",
   "name": "Turbo Bike Rush",
   "short_name": "Turbo Bike",
   "description": "Endless 3-lane highway bike runner with day-to-night cycle, power-ups, Nitro boost, and smooth swipe or button controls.",
-  "start_url": "./index.html",
+  "start_url": "/turbo-bike-rush/index.html",
+  "scope": "/turbo-bike-rush/",
   "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "orientation": "portrait",
+  "dir": "ltr",
+  "lang": "en",
   "background_color": "#0f172a",
   "theme_color": "#0ea5e9",
+  "categories": ["games", "kids"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
