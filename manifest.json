@@ -6,13 +6,20 @@
   "start_url": "/turbo-bike-rush/index.html",
   "scope": "/turbo-bike-rush/",
   "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
+  "display_override": [
+    "fullscreen",
+    "standalone",
+    "window-controls-overlay"
+  ],
   "orientation": "portrait",
   "dir": "ltr",
   "lang": "en",
   "background_color": "#0f172a",
   "theme_color": "#0ea5e9",
-  "categories": ["games", "kids"],
+  "categories": [
+    "games",
+    "kids"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {
