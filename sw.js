@@ -1,5 +1,5 @@
-const CACHE_NAME = 'turbo-bike-rush-v2';
-const OFFLINE_URL = './index.html';
+const CACHE_NAME = 'turbo-bike-rush-v3';
+const offlineFallbackPage = './index.html';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,10 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) => {
+      cache.add(offlineFallbackPage);
+      return cache.addAll(ASSETS);
+    })
   );
   self.skipWaiting();
 });
@@ -23,48 +26,41 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Offline Support: cache-first with offline fallback
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(event.request);
       if (cached) return cached;
-      return fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => {
-          if (event.request.mode === 'navigate') {
-            return caches.match(OFFLINE_URL);
-          }
-        });
-    })
+      try {
+        const preloadResp = await event.preloadResponse;
+        if (preloadResp) return preloadResp;
+        const networkResp = await fetch(event.request);
+        if (networkResp && networkResp.status === 200) {
+          cache.put(event.request, networkResp.clone());
+        }
+        return networkResp;
+      } catch (error) {
+        const fallback = await cache.match(offlineFallbackPage);
+        return fallback || Response.error();
+      }
+    })()
   );
 });
 
-// Background Sync: keep cached game files fresh when back online
 self.addEventListener('sync', (event) => {
   if (event.tag === 'turbo-bike-sync') {
-    event.waitUntil(
-      caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-    );
+    event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
   }
 });
 
-// Periodic Sync: periodically refresh cached assets
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'turbo-bike-refresh') {
-    event.waitUntil(
-      caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-    );
+    event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
   }
 });
 
-// Push Notifications handler
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.text() : 'Ready for another ride in Turbo Bike Rush?';
   event.waitUntil(
@@ -78,7 +74,5 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(
-    clients.openWindow('./index.html')
-  );
+  event.waitUntil(clients.openWindow('./index.html'));
 });
