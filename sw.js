@@ -1,4 +1,4 @@
-const CACHE_NAME = 'turbo-bike-rush-v6';
+const CACHE_NAME = 'turbo-bike-rush-v7';
 const offlineFallbackPage = './index.html';
 const ASSETS = [
   './',
