@@ -1789,6 +1789,7 @@
   let W = 1280, H = 720, DPR = 1;
   let cachedSkyGrad = null, cachedOrbGrad = null, cachedRoadGrad = null, cachedNight = -99, cachedW = 0, cachedH = 0;
   let resizeTimer = null;
+  let appInitialized = false;
   function resize() {
     const nextW = window.innerWidth;
     const nextH = window.innerHeight;
@@ -1803,7 +1804,7 @@
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     cachedSkyGrad = null; cachedOrbGrad = null; cachedRoadGrad = null; cachedNight = -99;
-    if (typeof draw === 'function' && typeof state !== 'undefined' && state) draw();
+    if (appInitialized) draw();
   }
   function scheduleResize() {
     if (resizeTimer) clearTimeout(resizeTimer);
@@ -3459,6 +3460,7 @@
 
   window.onload = () => {
     resetState();
+    appInitialized = true;
     runSplashScreen();
     lastTime = performance.now();
     if (animId) cancelAnimationFrame(animId);
