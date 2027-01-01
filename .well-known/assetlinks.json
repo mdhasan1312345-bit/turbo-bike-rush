@@ -1,8 +1,12 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.mdhasan.turbobikerush",
-    "sha256_cert_fingerprints": ["87:F1:9E:3B:68:04:8E:E6:46:C7:B3:55:71:17:BB:34:6A:3D:84:74:98:61:C3:92:FB:11:30:B3:E9:FE:78:9F"]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mdhasan.turbobikerush",
+      "sha256_cert_fingerprints": [
+        "08:F8:66:07:50:7E:CE:4E:0A:D6:DB:56:AD:E8:CD:6E:59:7B:5A:9E:A4:70:35:4C:93:E8:9A:56:B3:0E:20:DC"
+      ]
+    }
   }
-}]
+]
